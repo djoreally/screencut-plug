@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ScreenCut — The Plug</title>
+<style>
+  :root { --yellow:#FFD400; --black:#0A0A0A; --panel:#141414; --line:#2A2A2A; --text:#F5F5F0; --muted:#B9B9AE; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--black); color:var(--text); font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 20px 64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.04em; font-size:15px; }
+  .brand .dot { width:14px; height:14px; background:var(--yellow); border:2px solid var(--yellow); }
+  h1 { font-size:40px; line-height:1.05; font-weight:800; margin:28px 0 10px; }
+  h1 .hl { background:var(--yellow); color:#000; padding:0 8px; }
+  p.lede { font-size:17px; line-height:1.55; color:var(--muted); margin:0 0 8px; }
+  p.lede strong { color:var(--text); }
+  form, .result { background:var(--panel); border:2px solid var(--line); padding:22px; margin-top:26px; }
+  label { display:block; font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin:16px 0 6px; color:var(--muted); }
+  label:first-of-type { margin-top:0; }
+  input { width:100%; min-height:48px; background:#000; border:2px solid var(--line); color:var(--text); font-size:16px; padding:10px 12px; font-family:inherit; }
+  input:focus { outline:2px solid var(--yellow); outline-offset:0; border-color:var(--yellow); }
+  button.go { width:100%; min-height:52px; margin-top:22px; background:var(--yellow); color:#000; border:2px solid var(--yellow); font-size:16px; font-weight:800; font-family:inherit; cursor:pointer; }
+  button.go:disabled { opacity:.55; cursor:wait; }
+  .error { display:none; margin-top:16px; background:#3A0D0D; border:2px solid #7A1F1F; color:#FFD9D9; padding:12px; font-size:14px; font-weight:600; }
+  .result { display:none; }
+  .result h2 { margin:0 0 6px; font-size:22px; font-weight:800; }
+  .result p { color:var(--muted); line-height:1.5; margin:6px 0 0; font-size:15px; }
+  .thing { margin-top:20px; }
+  .thing .cap { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+  .thing .cap span { font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .thing .cap button { background:transparent; color:var(--yellow); border:2px solid var(--yellow); min-height:36px; padding:4px 14px; font-weight:700; font-family:inherit; cursor:pointer; font-size:13px; }
+  .box { background:#000; border:2px solid var(--line); padding:14px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; line-height:1.5; word-break:break-all; white-space:pre-wrap; max-height:340px; overflow:auto; }
+  .steps { margin-top:26px; display:grid; gap:10px; }
+  .step { border:2px solid var(--line); padding:14px 16px; font-size:15px; line-height:1.45; }
+  .step b { color:var(--yellow); margin-right:8px; }
+  footer { margin-top:36px; color:var(--muted); font-size:13px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="dot"></span> SCREENCUT</div>
+
+  <h1>Your bot runs ScreenCut now. <span class="hl">You never open it.</span></h1>
+  <p class="lede">Sign up and you get two things: <strong>an API key</strong> and <strong>the Plug</strong> — one prompt you paste into your own bot (Grok, ChatGPT, Muse, any of them).</p>
+  <p class="lede">From then on you just talk to your bot. It reads what ScreenCut can do and what it costs, live. You approve a price, it runs the work inside ScreenCut, and the finished video comes back into your chat. No dashboard. No login to learn. Nothing ever posts anywhere on its own.</p>
+
+  <form id="signup" novalidate>
+    <label for="displayName">Your name</label>
+    <input id="displayName" name="displayName" type="text" autocomplete="name" required />
+    <label for="organizationName">Workspace name</label>
+    <input id="organizationName" name="organizationName" type="text" autocomplete="organization" required />
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required />
+    <button class="go" id="go" type="submit">Get my key and the Plug</button>
+    <div class="error" id="error"></div>
+  </form>
+
+  <section class="result" id="result" aria-live="polite">
+    <h2>You’re plugged in.</h2>
+    <p>Two things. That’s the whole product. Paste the Plug into your bot and start talking to it about your videos.</p>
+    <div class="thing">
+      <div class="cap"><span>1 — Your ScreenCut API key</span><button type="button" data-copy="keyBox">Copy</button></div>
+      <div class="box" id="keyBox"></div>
+    </div>
+    <div class="thing">
+      <div class="cap"><span>2 — The Plug (paste this into your bot)</span><button type="button" data-copy="plugBox">Copy</button></div>
+      <div class="box" id="plugBox"></div>
+    </div>
+    <p style="margin-top:18px">Keep the key like a password. It opens only your workspace, and the Plug already has it inside — most people just copy the Plug and never touch the key again.</p>
+  </section>
+
+  <div class="steps">
+    <div class="step"><b>1</b>Sign up. Get the key and the Plug.</div>
+    <div class="step"><b>2</b>Paste the Plug into your bot, once.</div>
+    <div class="step"><b>3</b>Drop a video in the chat. Your bot quotes a price, you say yes, the finished video comes back in the chat.</div>
+  </div>
+
+  <footer>ScreenCut is a video processor: every process is optional, every process carries its price, and the total is always shown before anything runs. The Plug is v1 — delivery into your chat is the end of the line; posting is always a separate instruction you give after you’ve seen the finished video.</footer>
+</main>
+<script>
+  const form = document.getElementById('signup');
+  const go = document.getElementById('go');
+  const errorBox = document.getElementById('error');
+  const result = document.getElementById('result');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBox.style.display = 'none';
+    go.disabled = true;
+    go.textContent = 'Setting up your workspace…';
+    try {
+      const response = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: form.displayName.value,
+          organizationName: form.organizationName.value,
+          email: form.email.value,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Signup did not go through.');
+      document.getElementById('keyBox').textContent = data.key;
+      document.getElementById('plugBox').textContent = data.plug;
+      form.style.display = 'none';
+      result.style.display = 'block';
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.style.display = 'block';
+      go.disabled = false;
+      go.textContent = 'Get my key and the Plug';
+    }
+  });
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const target = document.getElementById(button.getAttribute('data-copy'));
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        const original = button.textContent;
+        button.textContent = 'Copied';
+        setTimeout(() => { button.textContent = original; }, 1600);
+      } catch { /* clipboard unavailable — the text is selectable in the box */ }
+    });
+  });
+</script>
+</body>
+</html>
