@@ -164,7 +164,7 @@ async function saveRun(run: RunRow): Promise<void> {
   await sql`
     UPDATE plug_runs
     SET steps = ${JSON.stringify(run.steps)}::jsonb, status = ${run.status},
-        output_asset_id = ${run.output_asset_id}, updated_at = now()
+        output_asset_id = ${run.output_asset_id}, charge_cents = ${run.charge_cents}, updated_at = now()
     WHERE id = ${run.id}`;
 }
 
@@ -203,6 +203,12 @@ async function advanceCaptionsStep(identity: PlugIdentity, run: RunRow, step: St
   step.detail = 'Transcribing — waiting on the caption worker.';
 }
 
+/** The engine's soundtrack door already prefixes its errors with
+ *  "SOUNDTRACK — "; don't stack a second one. */
+function soundtrackError(message: string): string {
+  return `SOUNDTRACK — ${message.replace(/^SOUNDTRACK — /, '')}`;
+}
+
 /** Advance the soundtrack step through the engine's own door:
  *  POST starts the job (the start is recorded on the asset's
  *  event stream by the door itself), GET polls it, and on
@@ -215,7 +221,7 @@ async function advanceSoundtrackStep(identity: PlugIdentity, run: RunRow, step: 
     });
     if (started.status !== 200 || typeof started.json.predictionId !== 'string') {
       step.state = 'failed';
-      step.error = `SOUNDTRACK — ${String(started.json.error || `the soundtrack door answered ${started.status}`)}`;
+      step.error = soundtrackError(String(started.json.error || `the soundtrack door answered ${started.status}`));
       return;
     }
     step.predictionId = started.json.predictionId;
@@ -229,7 +235,7 @@ async function advanceSoundtrackStep(identity: PlugIdentity, run: RunRow, step: 
   );
   if (polled.status !== 200) {
     step.state = 'failed';
-    step.error = `SOUNDTRACK — ${String(polled.json.error || `the soundtrack door answered ${polled.status}`)}`;
+    step.error = soundtrackError(String(polled.json.error || `the soundtrack door answered ${polled.status}`));
     return;
   }
   if (polled.json.status === 'working') {
@@ -239,7 +245,7 @@ async function advanceSoundtrackStep(identity: PlugIdentity, run: RunRow, step: 
   }
   if (polled.json.status === 'failed') {
     step.state = 'failed';
-    step.error = `SOUNDTRACK — ${String(polled.json.error || 'the scoring job finished without a file.')}`;
+    step.error = soundtrackError(String(polled.json.error || 'the scoring job finished without a file.'));
     return;
   }
   if (polled.json.status === 'done' && typeof polled.json.outputAssetId === 'string') {
@@ -279,6 +285,12 @@ export async function advanceRun(identity: PlugIdentity, run: RunRow): Promise<R
   if (run.status === 'finished') {
     const produced = [...run.steps].reverse().find((step) => step.outputAssetId);
     run.output_asset_id = produced?.outputAssetId ?? run.asset_id;
+  }
+  if (run.status === 'failed') {
+    // A failed run charges nothing. The quote row keeps the
+    // quoted total as the record; the run's charge is what the
+    // account actually paid, and a failure pays zero.
+    run.charge_cents = 0;
   }
   await saveRun(run);
   return run;
