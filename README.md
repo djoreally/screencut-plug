@@ -1,5 +1,11 @@
 # ScreenCut — The Plug
 
+Tracked as **SC-168** on the ScreenCut Jira board. Built Dec 26,
+2026 on Ty's order: a separate domain, a different URL entry
+point — not a copy of the ScreenCut app, which stays exactly as
+it is. Specs: `screencut-plug-and-prompt-v1-2026-12-26.md` and
+`screencut-plug-development-spec-v1-2026-12-26.md`.
+
 The agent-first public door for ScreenCut. A user signs up here,
 gets an **API key** and **the Plug** (one prompt to paste into
 their own bot — Grok, ChatGPT, Muse, any of them), and never
