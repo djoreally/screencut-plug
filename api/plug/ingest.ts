@@ -43,7 +43,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: 'The URL must be http or https.' });
     }
 
-    const fetched = await fetch(url.toString(), { redirect: 'follow' });
+    const fetched = await fetch(url.toString(), {
+      redirect: 'follow',
+      // Some hosts refuse requests with no user agent at all;
+      // identify as a browser-class fetch so a link the user can
+      // open in their browser also opens here.
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ScreenCutPlug/1.0; +https://screencut-plug.vercel.app)' },
+    });
     if (!fetched.ok) {
       return res.status(502).json({ error: `The video could not be fetched from that link (${fetched.status}).` });
     }
