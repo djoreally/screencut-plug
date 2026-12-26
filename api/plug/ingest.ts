@@ -87,8 +87,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const uploadId = init.json.uploadId;
 
-    if (init.json.mode === 'single' && typeof init.json.url === 'string') {
-      const put = await fetch(init.json.url, {
+    if (init.json.mode === 'single' && typeof init.json.uploadUrl === 'string') {
+      const put = await fetch(init.json.uploadUrl, {
         method: 'PUT',
         headers: { 'Content-Type': mimeType },
         body: bytes,
