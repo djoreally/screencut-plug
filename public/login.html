@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ScreenCut — The Plug — Log back in</title>
+<style>
+  :root { --yellow:#FFD400; --black:#0A0A0A; --panel:#141414; --line:#2A2A2A; --text:#F5F5F0; --muted:#B9B9AE; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--black); color:var(--text); font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 20px 64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.04em; font-size:15px; }
+  .brand .dot { width:14px; height:14px; background:var(--yellow); border:2px solid var(--yellow); }
+  .brand a { color:var(--text); text-decoration:none; }
+  h1 { font-size:34px; line-height:1.1; font-weight:800; margin:28px 0 10px; }
+  h1 .hl { background:var(--yellow); color:#000; padding:0 8px; }
+  p.lede { font-size:16px; line-height:1.55; color:var(--muted); margin:0 0 8px; }
+  p.lede strong { color:var(--text); }
+  form, .result { background:var(--panel); border:2px solid var(--line); padding:22px; margin-top:26px; }
+  label { display:block; font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin:0 0 6px; color:var(--muted); }
+  input { width:100%; min-height:48px; background:#000; border:2px solid var(--line); color:var(--text); font-size:16px; padding:10px 12px; font-family:inherit; }
+  input:focus { outline:2px solid var(--yellow); outline-offset:0; border-color:var(--yellow); }
+  button.go { width:100%; min-height:52px; margin-top:22px; background:var(--yellow); color:#000; border:2px solid var(--yellow); font-size:16px; font-weight:800; font-family:inherit; cursor:pointer; }
+  button.go:disabled { opacity:.55; cursor:wait; }
+  .error { display:none; margin-top:16px; background:#3A0D0D; border:2px solid #7A1F1F; color:#FFD9D9; padding:12px; font-size:14px; font-weight:600; }
+  .result { display:none; }
+  .result h2 { margin:0 0 6px; font-size:22px; font-weight:800; }
+  .result h3 { margin:28px 0 8px; font-size:15px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .result p { color:var(--muted); line-height:1.5; margin:6px 0 0; font-size:15px; }
+  .thing { margin-top:20px; }
+  .thing .cap { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+  .thing .cap span { font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .thing .cap button { background:transparent; color:var(--yellow); border:2px solid var(--yellow); min-height:36px; padding:4px 14px; font-weight:700; font-family:inherit; cursor:pointer; font-size:13px; }
+  .box { background:#000; border:2px solid var(--line); padding:14px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; line-height:1.5; word-break:break-all; white-space:pre-wrap; max-height:340px; overflow:auto; }
+  .row { border:2px solid var(--line); padding:12px 14px; margin-top:8px; font-size:15px; line-height:1.45; display:flex; justify-content:space-between; gap:12px; }
+  .row .meta { color:var(--muted); font-size:13px; white-space:nowrap; }
+  .empty { color:var(--muted); font-size:15px; margin-top:8px; }
+  footer { margin-top:36px; color:var(--muted); font-size:13px; line-height:1.5; }
+  footer a, .backlink { color:var(--yellow); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="dot"></span> <a href="/">SCREENCUT</a></div>
+
+  <h1>Lost your key? <span class="hl">Get back in.</span></h1>
+  <p class="lede">Type the email you signed up with. You get a <strong>fresh key</strong>, <strong>the Plug</strong> with that key inside it, and a look at <strong>your Library, your spend, and your recent runs</strong> — all on one screen.</p>
+  <p class="lede">Keys are never stored, so the old one can't be shown again — that's why this door hands you a new one. Your bot's old key keeps working too; nothing breaks.</p>
+
+  <form id="login" novalidate>
+    <label for="email">Email you signed up with</label>
+    <input id="email" name="email" type="email" autocomplete="email" required />
+    <button class="go" id="go" type="submit">Show my key and the Plug</button>
+    <div class="error" id="error"></div>
+  </form>
+
+  <section class="result" id="result" aria-live="polite">
+    <h2 id="welcome">You're back in.</h2>
+    <p>Copy the Plug into your bot and you're running again.</p>
+    <div class="thing">
+      <div class="cap"><span>1 — Your ScreenCut API key (fresh)</span><button type="button" data-copy="keyBox">Copy</button></div>
+      <div class="box" id="keyBox"></div>
+    </div>
+    <div class="thing">
+      <div class="cap"><span>2 — The Plug (paste this into your bot)</span><button type="button" data-copy="plugBox">Copy</button></div>
+      <div class="box" id="plugBox"></div>
+    </div>
+
+    <h3>Your spend</h3>
+    <p id="spendLine">—</p>
+
+    <h3>Your Library</h3>
+    <div id="libraryList"></div>
+
+    <h3>Recent runs</h3>
+    <div id="runList"></div>
+  </section>
+
+  <footer>New here? <a href="/">Sign up on the front page</a> — one form, and you get the same key and Plug.<br />Keep the key like a password. It opens only your workspace.</footer>
+</main>
+<script>
+  const form = document.getElementById('login');
+  const go = document.getElementById('go');
+  const errorBox = document.getElementById('error');
+  const result = document.getElementById('result');
+
+  function esc(text) {
+    const div = document.createElement('div');
+    div.textContent = String(text == null ? '' : text);
+    return div.innerHTML;
+  }
+  function fmtDuration(seconds) {
+    if (seconds == null || isNaN(seconds)) return '';
+    const s = Math.round(Number(seconds));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBox.style.display = 'none';
+    go.disabled = true;
+    go.textContent = 'Finding your workspace…';
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.email.value }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'That did not go through.');
+      document.getElementById('welcome').textContent = 'You’re back in — ' + (data.organizationName || 'your workspace') + '.';
+      document.getElementById('keyBox').textContent = data.key;
+      document.getElementById('plugBox').textContent = data.plug;
+
+      const spend = data.spend;
+      document.getElementById('spendLine').textContent = spend
+        ? 'Total spent: ' + spend.totalSpent + ' across ' + spend.runs + ' run' + (spend.runs === 1 ? '' : 's') + '.'
+        : 'Spend could not be read right now. Your bot can still answer it: ask it "what has this cost me".';
+
+      const libraryList = document.getElementById('libraryList');
+      const items = (data.library && (data.library.items || data.library.assets || data.library.results)) || [];
+      if (!data.library) {
+        libraryList.innerHTML = '<p class="empty">Your Library could not be read right now. Your bot can list it for you.</p>';
+      } else if (!items.length) {
+        libraryList.innerHTML = '<p class="empty">Nothing in your Library yet. Drop a video in your bot’s chat and it lands here.</p>';
+      } else {
+        libraryList.innerHTML = items.map((item) => {
+          const name = item.title || item.originalName || item.original_name || item.name || 'Untitled video';
+          const bits = [fmtDuration(item.durationSeconds != null ? item.durationSeconds : item.duration_seconds), item.status].filter(Boolean).join(' · ');
+          return '<div class="row"><span>' + esc(name) + '</span>' + (bits ? '<span class="meta">' + esc(bits) + '</span>' : '') + '</div>';
+        }).join('');
+      }
+
+      const runList = document.getElementById('runList');
+      const runs = data.runs || [];
+      if (!runs.length) {
+        runList.innerHTML = '<p class="empty">No runs yet. When your bot runs work, it shows up here.</p>';
+      } else {
+        runList.innerHTML = runs.map((run) => {
+          const chain = Array.isArray(run.chain) ? run.chain.join(' + ') : '';
+          const when = run.createdAt ? new Date(run.createdAt).toLocaleString() : '';
+          return '<div class="row"><span>' + esc(chain || 'Run') + ' — ' + esc(run.status) + '</span><span class="meta">' + esc(run.charge) + (when ? ' · ' + esc(when) : '') + '</span></div>';
+        }).join('');
+      }
+
+      form.style.display = 'none';
+      result.style.display = 'block';
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.style.display = 'block';
+      go.disabled = false;
+      go.textContent = 'Show my key and the Plug';
+    }
+  });
+
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const target = document.getElementById(button.getAttribute('data-copy'));
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        const original = button.textContent;
+        button.textContent = 'Copied';
+        setTimeout(() => { button.textContent = original; }, 1600);
+      } catch { /* clipboard unavailable — the text is selectable in the box */ }
+    });
+  });
+</script>
+</body>
+</html>

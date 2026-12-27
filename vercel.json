@@ -1,1 +1,1 @@
-{"functions":{"api/plug/ingest.ts":{"maxDuration":300},"api/plug/run.ts":{"maxDuration":120},"api/signup.ts":{"maxDuration":60}}}
+{"functions":{"api/login.ts":{"maxDuration":60},"api/plug/ingest.ts":{"maxDuration":300},"api/plug/run.ts":{"maxDuration":120},"api/signup.ts":{"maxDuration":60}}}
