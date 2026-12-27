@@ -14,6 +14,7 @@ opens ScreenCut again. Their bot runs ScreenCut through this API:
 | Call | What it does |
 | --- | --- |
 | `POST /api/signup` | Open signup. Creates the account, its Library, and a scoped agent key in one motion. The response is exactly what the success screen shows: the key, and the Plug with the key inside it. |
+| `POST /api/login` | The return door (`/login.html`). Email in; a fresh key (prior return-door keys revoked, signup key untouched), the Plug with that key inside, plus the account view — Library, spend, recent runs. Raw keys are hash-only at rest, so the original key can never be read back; a fresh one is minted instead. No password: the key remains the only credential. |
 | `GET /api/plug/manifest` | The live capability list: processes, plain-words descriptions, prices, rules, and the account's Library summary. The bot reads this first; nothing is hardcoded in the Plug. |
 | `POST /api/plug/ingest` | `{url}` — fetch a video from a link and land it in the Library through the engine's direct-upload protocol (≤200 MB). |
 | `POST /api/plug/upload` | The engine's chunked direct-upload protocol, passed through — for files of any size. |
